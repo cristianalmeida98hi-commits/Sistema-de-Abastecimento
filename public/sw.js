@@ -1,4 +1,4 @@
-const CACHE_NAME = 'andradeagro-shell-v5';
+const CACHE_NAME = 'andradeagro-shell-v6';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -46,6 +46,15 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+
+  // Never intercept third-party requests. Firebase, Cloudinary, fonts and other
+  // external services must use the browser's normal network handling.
+  if (url.origin !== self.location.origin) return;
+
+  // Cache only app-shell/static resources, never arbitrary same-origin fetches.
+  const isStaticAsset = ['script', 'style', 'image', 'font', 'manifest'].includes(request.destination)
+    || STATIC_ASSETS.includes(url.pathname);
+  if (request.mode !== 'navigate' && !isStaticAsset) return;
 
   // CRITICAL: Never cache Vite dev server modules, hot reload, node_modules, or dev hostnames
   if (
